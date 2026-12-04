@@ -1,6 +1,5 @@
 export interface Env {
   DB: D1Database;
-  FILES: R2Bucket;
   ADMIN_TOKEN: string;
   ASSETS: Fetcher;
 }
@@ -54,42 +53,7 @@ export default {
         const {results} = await env.DB.prepare("SELECT id,name,email,phone,message,created_at AS createdAt,status FROM leads ORDER BY id DESC LIMIT 100").all();
         return json({items:results});
       }
-      if (path === "/api/files" && method === "GET") {
-        const listed = await env.FILES.list({prefix:"site/",limit:200});
-        return json({paths:listed.objects.map(o=>o.key)});
-      }
-      if (path === "/api/files" && method === "POST") {
-        const b=await bodyJson(request); if(!b.name||!b.content) return fail("File name and content are required");
-        const safe=String(b.name).split("/").pop()!.replace(/[^a-zA-Z0-9._-]/g,"-") || "upload.bin";
-        const key="site/"+Date.now()+"-"+safe;
-        const binary=Uint8Array.from(atob(String(b.content)),c=>c.charCodeAt(0));
-        await env.FILES.put(key,binary,{httpMetadata:{contentType:String(b.contentType||"application/octet-stream")}});
-        return json({ok:true,path:key});
-      }
-      if (path === "/api/files" && method === "DELETE") {
-        const key=url.searchParams.get("path")||""; if(!key.startsWith("site/")) return fail("Invalid file path");
-        await env.FILES.delete(key); return json({ok:true});
-      }
-      if (path === "/api/files/rename" && method === "POST") {
-        const b=await bodyJson(request), old=String(b.path||"");
-        if(!old.startsWith("site/")||!b.name) return fail("Invalid rename request");
-        const object=await env.FILES.get(old); if(!object) return fail("File not found",404);
-        const name=String(b.name).split("/").pop()!.replace(/[^a-zA-Z0-9._-]/g,"-")||"renamed-file";
-        const next="site/"+Date.now()+"-"+name;
-        await env.FILES.put(next,object.body,{httpMetadata:object.httpMetadata}); await env.FILES.delete(old);
-        return json({ok:true,path:next});
-      }
-      if (path === "/api/files/download" && method === "GET") {
-        const key=url.searchParams.get("path")||""; if(!key.startsWith("site/")) return fail("Invalid file path");
-        return json({url:"/api/files/blob?path="+encodeURIComponent(key)+"&token="+encodeURIComponent(url.searchParams.get("token")||request.headers.get("Authorization")?.replace("Bearer ","")||"")});
-      }
-      if (path === "/api/files/blob" && method === "GET") {
-        if (!authorized(request,env)) return fail("Administrator access required",401);
-        const key=url.searchParams.get("path")||""; if(!key.startsWith("site/")) return fail("Invalid file path");
-        const object=await env.FILES.get(key); if(!object) return fail("File not found",404);
-        const headers=new Headers(); object.writeHttpMetadata(headers); headers.set("Cache-Control","private, max-age=60");
-        return new Response(object.body,{headers});
-      }
+      if (path.startsWith("/api/files")) return fail("File uploads require an external storage service. This feature is temporarily disabled on the no-card setup.",501);
       return path.startsWith("/api/") ? fail("Not found",404) : env.ASSETS.fetch(request);
     } catch (error) { return fail(error instanceof Error ? error.message : "Server error",500); }
   }
