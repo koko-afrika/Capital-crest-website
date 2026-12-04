@@ -10,7 +10,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "capitalcrest-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "9a9a1292-0cae-4f82-801a-c6d991f228ee"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
