@@ -84,6 +84,7 @@ export default {
         return json({url:"/api/files/blob?path="+encodeURIComponent(key)+"&token="+encodeURIComponent(url.searchParams.get("token")||request.headers.get("Authorization")?.replace("Bearer ","")||"")});
       }
       if (path === "/api/files/blob" && method === "GET") {
+        if (!authorized(request,env)) return fail("Administrator access required",401);
         const key=url.searchParams.get("path")||""; if(!key.startsWith("site/")) return fail("Invalid file path");
         const object=await env.FILES.get(key); if(!object) return fail("File not found",404);
         const headers=new Headers(); object.writeHttpMetadata(headers); headers.set("Cache-Control","private, max-age=60");
