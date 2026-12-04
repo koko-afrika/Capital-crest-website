@@ -556,54 +556,11 @@ function App() {
                 <div className="panel-title">
                   <div>
                     <h3>Website file library</h3>
-                    <p>
-                      Upload, download, rename and permanently delete stored
-                      assets.
-                    </p>
+                    <p>File uploads are temporarily paused while we complete the no-card Cloudflare setup.</p>
                   </div>
-                  <label className="gold-btn upload-btn">
-                    ＋ Upload files
-                    <input
-                      type="file"
-                      multiple
-                      onChange={e => upload(e.target.files)}
-                    />
-                  </label>
                 </div>
-                <div className="file-list">
-                  {files.map(f => (
-                    <div className="file-item">
-                      <span>▧ {f}</span>
-                      <div>
-                        <button
-                          className="small"
-                          onClick={async () => {
-                            const r = await api.get('/api/files/download', {
-                              params: { path: f },
-                            });
-                            window.open(r.data.url, '_blank');
-                          }}
-                        >
-                          Download
-                        </button>
-                        <button className="small" onClick={() => renameFile(f)}>
-                          Rename
-                        </button>
-                        <button
-                          className="small danger"
-                          onClick={() => removeFile(f)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                  {!files.length && (
-                    <div className="empty">
-                      No uploaded files yet. Upload your first brand asset,
-                      property image or document.
-                    </div>
-                  )}
+                <div className="empty">
+                  Your website and enquiries can run without paid object storage. Existing brand assets will be served from the website repository. We can enable dashboard uploads later when a suitable storage option is selected.
                 </div>
               </div>
             )}
