@@ -1,0 +1,73 @@
+[
+  {
+    "name": "Public home and property portfolio",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "public home page rendering",
+      "brand colours and typography",
+      "property portfolio cards",
+      "responsive navigation"
+    ],
+    "description": "Confirms the premium public real-estate experience and property catalogue render.",
+    "steps": [
+      "Open the home page",
+      "Verify hero, brand navigation and property cards",
+      "Resize to mobile width and open navigation"
+    ],
+    "expected": "The home page and property cards render with responsive navigation."
+  },
+  {
+    "name": "Owner dashboard content and brand controls",
+    "viewport": "desktop",
+    "covers": [
+      "owner-only admin access",
+      "website content editing",
+      "font and colour controls",
+      "property creation and deletion",
+      "persistent website settings"
+    ],
+    "description": "Verifies owner-protected dashboard controls and persistence.",
+    "steps": [
+      "Sign in as the AppDeploy app owner",
+      "Open Admin access",
+      "Edit hero copy and display font",
+      "Add a property and save changes",
+      "Refresh the public page"
+    ],
+    "expected": "Only the owner can access dashboard routes; saved content, typography and property changes persist."
+  },
+  {
+    "name": "Website file manager",
+    "viewport": "desktop",
+    "covers": [
+      "file upload",
+      "file listing",
+      "file download",
+      "file rename",
+      "file deletion",
+      "owner-only file management"
+    ],
+    "description": "Checks complete file lifecycle in the protected dashboard.",
+    "steps": [
+      "Sign in as owner",
+      "Open File manager",
+      "Upload a file",
+      "Download and rename the file",
+      "Delete the file"
+    ],
+    "expected": "The file manager supports upload, listing, download, rename and confirmed deletion for the owner."
+  },
+  {
+    "name": "Property enquiry submission",
+    "viewport": "mobile",
+    "covers": [
+      "public enquiry form",
+      "lead persistence",
+      "required field validation"
+    ],
+    "description": "Confirms visitors can submit a property enquiry.",
+    "steps": ["Open Contact", "Enter name and valid email", "Submit enquiry"],
+    "expected": "A confirmation appears and the enquiry is stored for owner review."
+  }
+]
