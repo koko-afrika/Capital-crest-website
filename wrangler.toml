@@ -12,7 +12,3 @@ binding = "DB"
 database_name = "capitalcrest-db"
 database_id = "9a9a1292-0cae-4f82-801a-c6d991f228ee"
 migrations_dir = "migrations"
-
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "capitalcrest-files"
