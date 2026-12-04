@@ -1,5 +1,31 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { auth, api } from '@appdeploy/client';
+const auth = {
+  async getUser() {
+    return localStorage.getItem('cc_admin_token') ? { id: 'admin' } : null;
+  },
+};
+const api = {
+  async request(method: string, path: string, body?: unknown, options?: { params?: Record<string, string> }) {
+    const url = new URL(path, window.location.origin);
+    Object.entries(options?.params || {}).forEach(([key, value]) => url.searchParams.set(key, value));
+    const token = localStorage.getItem('cc_admin_token');
+    const response = await fetch(url.toString(), {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    return { data };
+  },
+  get(path: string, options?: { params?: Record<string, string> }) { return this.request('GET', path, undefined, options); },
+  post(path: string, body?: unknown) { return this.request('POST', path, body); },
+  put(path: string, body?: unknown) { return this.request('PUT', path, body); },
+  delete(path: string, options?: { params?: Record<string, string> }) { return this.request('DELETE', path, undefined, options); },
+};
 import './index.css';
 
 const starter = {
@@ -830,6 +856,9 @@ function App() {
               © {new Date().getFullYear()} CapitalCrest Realty Ltd.{' '}
               <button
                 onClick={() => {
+                  const token = window.prompt('Enter your CapitalCrest administrator access token');
+                  if (!token) return;
+                  localStorage.setItem('cc_admin_token', token);
                   setPage('Admin');
                   setTab('Overview');
                 }}
